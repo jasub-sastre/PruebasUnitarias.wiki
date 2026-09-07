@@ -20,4 +20,5 @@ Un ejemplo en este proyecto es el siguiente (se encuentra en RegistryTest.java):
         assertEquals(RegisterResult.DUPLICATED, result);
     }
 ```
-Nótese cómo primero se prepara en el entorno lo necesario para que se pueda ejecutar el resto de la prueba. Luego, se ejecuta la acción a evaluar, en este caso, fue intentar registrar una persona luego de haber registrado otra antes con el mismo id; esto debería arrojar `DUPLICATED`. Finalmente, en assert, corroboramos que en realidad se está obteniendo el resultado esperado de la acción que se hizo en la sección Act.
+Nótese cómo primero se prepara en el entorno (Arrange) lo necesario para que se pueda ejecutar el resto de la prueba. Luego, se ejecuta la acción a evaluar (Act), en este caso, fue intentar registrar una persona luego de haber registrado otra antes con el mismo id; esto debería arrojar `DUPLICATED`. Finalmente, en assert, corroboramos que en realidad se está obteniendo el resultado esperado de la acción que se hizo en la sección Act.
+Usando esta misma lógica de Arrange, Act y Assert, se construyeron el resto de pruebas, esas fueron las pautas para crear las pruebas.
