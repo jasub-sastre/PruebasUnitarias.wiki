@@ -81,3 +81,16 @@
 **Then** el sistema responde `VALID`
 
 *Test: `shouldRegisterValidPersonAtMaxAge`*
+
+## Tabla de trazabilidad BDD
+| Escenario | Regla | Test JUnit |
+|---|---|---|
+| Persona nula | R1 | `shouldReturnInvalidWhenPersonIsNull` |
+| Id inválido (≤0) | R2 | `shouldReturnInvalidWhenIdIsNotPositive` |
+| Persona fallecida | R3 | `shouldRejectDeadPerson` |
+| Edad negativa | R4 | `shouldRejectInvalidAgeBelowZero` |
+| Edad mayor a 120 | R4 | `shouldRejectInvalidAgeOver120` |
+| Menor de edad (17) | R5 | `shouldRejectUnderageAt17` |
+| Id duplicado | R6 | `shouldRejectDuplicatedId` |
+| Camino feliz (18 años) | R7 | `shouldRegisterValidPersonAtMinVotingAge` |
+| Camino feliz (120 años) | R7 | `shouldRegisterValidPersonAtMaxAge` |
