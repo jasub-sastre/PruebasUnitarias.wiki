@@ -1,4 +1,4 @@
-## AAA
+## Ejemplo concreto de uso de AAA
 A se refiere a Arrange, Act, Assert, es decir:
 1. Preparar
 2. Actuar
