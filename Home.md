@@ -136,4 +136,119 @@ Con esto ya tenemos este ciclo completo.
 
 ### R5 -> Persona mayor de edad o si no, `UNDERAGE`
 #### RED
+Se crea el test que si no recibe UNGERAGE no se pasa:
+```
+@Test
+@DisplayName("Una persona de 17 años se rechaza con UNDERAGE")
+void shouldRejectUnderageAt17() {
+    // Arrange
+    Person person = new Person("Fabián", 5, 17, Gender.MALE, true);
+    // Act
+    RegisterResult result = registry.registerVoter(person);
+    // Assert
+    assertEquals(RegisterResult.UNDERAGE, result);
+}
+```
+En este punto, sin implementación, el test no pasa, queda en rojo.
 
+#### GREEN
+El código propuesto para pasar la prueba simplemente arroja un UNDERAGE si la edad está por debajo de 18:
+```
+// Regla de mayoría de edad (R5)
+        if (p.getAge()<18){
+            return RegisterResult.UNDERAGE;
+        }
+```
+Después de esto, el test pasa con GREEN.
+
+#### REFACTOR
+Como el código ya está bastante limpio y eficiente, lo único que se movera en esta sección será nuevamente asignar 18 a una constante de mínima edad para votar:
+```
+MIN_VOTING_AGE = 18;
+/*...*/
+if (p.getAge()<MIN_VOTING_AGE) //...
+```
+
+### R6 -> Validación de duplicados
+Se hará con base al número de documento, tal como se define en las reglas del negocio. Esta regla es distinta a las demás porque requiere que Registry tenga un campo de *estado*, es decir, memoria que persiste entre llamadas.
+#### RED
+
+```
+@Test
+@DisplayName("Un id ya registrado se rechaza con DUPLICATED")
+void shouldRejectDuplicatedId() {
+    // Arrange
+    Person first = new Person("Gabriel", 6, 30, Gender.MALE, true);
+    Person duplicate = new Person("Helena", 6, 40, Gender.FEMALE, true);
+    // Act
+    registry.registerVoter(first);
+    RegisterResult result = registry.registerVoter(duplicate);
+    // Assert
+    assertEquals(RegisterResult.DUPLICATED, result);
+}
+```
+Nótese que primero se registra exitosamente una persona que pasa todos los filtros anteriores (R1->R5) y luego se intenta agregar otra persona que también pase las reglas anteriores per o tenga el mismo ID. Si el test no recibe un `DUPLICATED` como respuesta a esa acción, el test no se pasa.
+
+#### GREEN
+Para que el test pase, se implementa primero un código para "guardar" todos los ids que se registren exitosamente, y luego se implementa la lógica que valida cuando una nueva Persona tiene un mismo id:
+```
+private final Set<Integer> registeredIds = new HashSet<>(); // un conjunto donde se insertarán todos los ids exitosamente registrados.
+
+if (registeredIds.contains(p.getId())) { // se compara si el nuevo id ya existe en el conjunto de ids
+    return RegisterResult.DUPLICATED;
+} 
+// por último, para que funcione el test y para mantener la lógica limpia, si no está repetido y cumple las condiciones, el id se agrega al set:
+registeredIds.add(p.getId());
+
+``` 
+De esta manera, el test ahora sí se aprueba.
+Nota: también fue necesario añadir los imports java.util.Set y java.util.HashSet, para poder usar el Set.
+
+#### REFACTOR
+El código implementado es suficientemente eficiente. No hay necesidad de ajustar algo extra. 
+
+
+### R7 -> Se registra exitosamente al cumplir el resto de condiciones
+Como para esta regla no hay que crear un test nuevo, el ciclo TDD no va a tener que hacerse tal como se hizo anteriormente, porque ya no tendría sentido hacer un RED para un test que no tendría que fallar en este momento y para el que después no vamos a cambiar la lógica (return RegisterResult.VALID). Por lo tanto, lo que sí se va a hacer es evaluar algunos casos especiales para confirmar que no hayan bugs:
+```
+// Caso de persona == 18 años
+@Test
+@DisplayName("Una persona de exactamente 18 años se registra como VALID")
+void shouldRegisterValidPersonAtMinVotingAge() {
+    // Arrange
+    Person person = new Person("Ismael", 7, 18, Gender.MALE, true);
+    // Act
+    RegisterResult result = registry.registerVoter(person);
+    // Assert
+    assertEquals(RegisterResult.VALID, result);
+}
+
+// Caso de persona == 120 años
+@Test
+@DisplayName("Una persona de exactamente 120 años se registra como VALID")
+void shouldRegisterValidPersonAtMaxAge() {
+    // Arrange
+    Person person = new Person("Julia", 8, 120, Gender.MALE, true);
+    // Act
+    RegisterResult result = registry.registerVoter(person);
+    // Assert
+    assertEquals(RegisterResult.VALID, result);
+}
+
+// Caso de dos personas distintas y válidas que se registran como VALID
+@Test
+@DisplayName("Dos personas distintas y válidas se registran ambas como VALID")
+void shouldRegisterTwoDifferentValidPeople() {
+    // Arrange
+    Person first = new Person("Karina", 9, 25, Gender.FEMALE, true);
+    Person second = new Person("Leo", 10, 35, Gender.MALE, true);
+    // Act
+    RegisterResult resultFirst = registry.registerVoter(first);
+    RegisterResult resultSecond = registry.registerVoter(second);
+    // Assert
+    assertEquals(RegisterResult.VALID, resultFirst);
+    assertEquals(RegisterResult.VALID, resultSecond);
+}
+
+``` 
+Como después de correr estos tests específicos, el resultado es VERDE, ya podemos decir que todas las iteraciones se han culminado exitosamente.
