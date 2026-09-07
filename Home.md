@@ -111,5 +111,29 @@ void shouldRejectInvalidAgeOver120() {
     assertEquals(RegisterResult.INVALID_AGE, result);
 }
 ```
+Como no hay lógica implementada aún en Registry.java, la prueba no pasa.
 
+#### GREEN
+Se escribe el código mínimo para pasar la prueba; fue este:
+```
+// Regla de edad biológicamente posible (R4)
+if (p.getAge() < 0 || p.getAge() > 120) {
+    return RegisterResult.INVALID_AGE;
+}
+```
+Ahora ya se pasa la prueba. Nótese que las edades 0 y 120 son válidas, tal como se definió en las reglas de negocio.
+
+#### REFACTOR 
+Aunque el código ya está bastante bien optimizado, se decidió que ls valores mínimos y máximos de edad se pondrían como constantes:
+```
+private static final int MIN_AGE = 0;
+private static final int MAX_AGE = 120;
+if (p.getAge() < MIN_AGE || p.getAge() > MAX_AGE) {
+            return RegisterResult.INVALID_AGE;
+        }
+```
+Con esto ya tenemos este ciclo completo.
+
+### R5 -> Persona mayor de edad o si no, `UNDERAGE`
+#### RED
 
