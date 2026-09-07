@@ -1,4 +1,4 @@
-## 2. Historia TDD
+## Historia TDD
 En esta sección se documentará cada iteración TDD se dio.
 
 ### a. R2 -> Regla `id debe ser positivo`
