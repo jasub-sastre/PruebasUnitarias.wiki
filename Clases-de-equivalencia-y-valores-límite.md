@@ -1,4 +1,4 @@
-## 3. Clases de Equivalencia y Valores Límite
+## Clases de Equivalencia y Valores Límite
 
 | # | Variable / Condición | Clase de equivalencia | Válida/Inválida | Resultado esperado | Valores límite | Test asociado |
 |---|---|---|---|---|---|---|
